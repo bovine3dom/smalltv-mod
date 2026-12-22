@@ -214,6 +214,16 @@ struct RainSettings {
   void fromJson(JsonObjectConst o);
 };
 
+struct RemoteSettings {
+  String url;
+  uint16_t pollSec;
+
+  void setDefaults();
+  void toJson(JsonObject o) const;
+  void fromJson(JsonObjectConst o);
+  static bool validUrl(const String& url);
+};
+
 // ---- Calendar feature slice ------------------------------------------------
 // The feed address is a secret (a Google "secret address" reads the whole
 // calendar): like the passwords it reaches the config file only; the web API
@@ -278,6 +288,7 @@ struct Settings {
   RadarSettings   radar;
   RainSettings    rain;
   CalSettings     calendar;
+  RemoteSettings  remote;
   HaSettings      ha;        // MQTT broker for HA screens
   ClockSettings   clock;
   DisplaySettings display;   // panel colour correction

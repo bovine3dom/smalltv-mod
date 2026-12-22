@@ -150,6 +150,7 @@
 #define MODE_HA        5             // Home Assistant screens pushed over MQTT
 #define MODE_RAIN      7             // live rain radar (RainViewer)
 #define MODE_CALENDAR  8             // next events of an iCalendar feed or webhook
+#define MODE_REMOTE    9             // full-screen PNG over HTTPS or HTTP
 #define DEFAULT_MODE MODE_STOCKS
 #define DEFAULT_CAROUSEL_SEC 30      // per-mode dwell in carousel
 

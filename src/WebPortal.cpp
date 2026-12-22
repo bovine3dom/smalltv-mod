@@ -1,4 +1,5 @@
 #include "WebPortal.h"
+#include "features/remote/RemoteMode.h"
 #include "Platform.h"
 #include "WebGuard.h"
 #include "DigestAuth.h"
@@ -626,6 +627,11 @@ static void handlePostConfig() {
     return;
   }
 
+  const char* url = doc["remote"]["url"].as<const char*>();
+  if (url && *url && !RemoteSettings::validUrl(url)) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"Invalid remote image URL\"}");
+    return;
+  }
   String oldNet = netFingerprint(*S);
   String oldWg = wgFingerprint(*S);
 
@@ -784,6 +790,7 @@ static void handleImport() {
 
 static void handleRefresh() {
   if (!requireAuth()) return;
+  g_remoteMode.refresh();
 #if WITH_TICKER
   stocksForceRefresh();
 #endif

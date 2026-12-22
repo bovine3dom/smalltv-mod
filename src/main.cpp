@@ -18,6 +18,7 @@
 #include "WebPortal.h"
 #include "OtaUpdate.h"
 #include "Mode.h"
+#include "features/remote/RemoteMode.h"
 #include "Clock.h"
 #include "SunTimes.h"
 #include "WgClient.h"
@@ -78,6 +79,7 @@ static DisplayMode* kModes[] = {
 #if WITH_THEME
   &g_themeMode,
 #endif
+  &g_remoteMode,
 };
 static const size_t kModeCount = sizeof(kModes) / sizeof(kModes[0]);
 

@@ -52,6 +52,7 @@ export default defineConfig({
             { label: 'Plane radar relay', link: '/features/radar-relay/' },
             { label: 'Rain radar', link: '/features/rain/' },
             { label: 'Calendar', link: '/features/calendar/' },
+            { label: 'Remote PNG', link: '/features/remote/' },
             { label: 'WireGuard VPN', link: '/features/wireguard/' },
             { label: 'Notifications', link: '/features/notify/' },
             { label: 'Theme clocks', link: '/features/themes/' },

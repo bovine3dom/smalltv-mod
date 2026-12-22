@@ -599,6 +599,36 @@ static String urlOrigin(const String& u) {
   return host;
 }
 
+void RemoteSettings::setDefaults() {
+  url = "";
+  pollSec = 60;
+}
+
+bool RemoteSettings::validUrl(const String& u) {
+  unsigned host = u.startsWith("https://") ? 8 : u.startsWith("http://") ? 7 : 0;
+  if (!host || u.length() > 512 || u.length() <= host) return false;
+  if (u[host] == '/' || u[host] == '?' || u[host] == ':') return false;
+  for (unsigned i = host; i < u.length(); ++i) {
+    if ((unsigned char)u[i] <= 32 || u[i] == 127 || u[i] == '#') return false;
+  }
+  return true;
+}
+
+void RemoteSettings::toJson(JsonObject o) const {
+  o["url"] = url;
+  o["pollSec"] = pollSec;
+}
+
+void RemoteSettings::fromJson(JsonObjectConst o) {
+  if (o["url"].is<const char*>()) {
+    String u = o["url"].as<String>();
+    u.trim();
+    if (!u.length() || validUrl(u)) url = u;
+  }
+  if (o["urlClear"].as<bool>()) url = "";
+  if (o["pollSec"].is<int>()) pollSec = constrain((int)o["pollSec"], 5, 3600);
+}
+
 void CalSettings::toJson(JsonObject o, bool includeSecrets) const {
   o[F("source")]       = source;
   o[F("urlSet")]       = url.length() > 0;
@@ -659,6 +689,7 @@ void Settings::setDefaults() {
   radar.setDefaults();
   rain.setDefaults();
   calendar.setDefaults();
+  remote.setDefaults();
   ha.setDefaults();
   clock.setDefaults();
   display.setDefaults();
@@ -743,6 +774,7 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
   root["themeId"] = s.themeId;
   root["mode"]              = (s.mode == MODE_THEME)    ? "theme"
                             : (s.mode == MODE_RAIN)     ? "rain"
+                            : (s.mode == MODE_REMOTE)   ? "remote"
                             : (s.mode == MODE_CALENDAR) ? "calendar"
                             : (s.mode == MODE_RADAR)    ? "radar"
                             : (s.mode == MODE_USAGE)    ? "usage"
@@ -768,6 +800,7 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
   s.radar.toJson(root["radar"].to<JsonObject>());
   s.rain.toJson(root["rain"].to<JsonObject>());
   s.calendar.toJson(root[F("calendar")].to<JsonObject>(), includeSecrets);
+  s.remote.toJson(root[F("remote")].to<JsonObject>());
   s.ha.toJson(root["ha"].to<JsonObject>(), includeSecrets);
   s.clock.toJson(root["clock"].to<JsonObject>());
   s.display.toJson(root["display"].to<JsonObject>());
@@ -824,6 +857,7 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
     String m = root["mode"].as<String>();
     s.mode = m.equalsIgnoreCase("theme")    ? MODE_THEME
            : m.equalsIgnoreCase("rain")     ? MODE_RAIN
+           : m.equalsIgnoreCase("remote")   ? MODE_REMOTE
            : m.equalsIgnoreCase("calendar") ? MODE_CALENDAR
            : m.equalsIgnoreCase("radar")    ? MODE_RADAR
            : m.equalsIgnoreCase("usage")    ? MODE_USAGE
@@ -866,6 +900,7 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
   // Radar has no legacy flat layout; only apply when its nested object is present.
   if (root["radar"].is<JsonObjectConst>()) s.radar.fromJson(root["radar"].as<JsonObjectConst>());
   if (root["rain"].is<JsonObjectConst>()) s.rain.fromJson(root["rain"].as<JsonObjectConst>());
+  if (root[F("remote")].is<JsonObjectConst>()) s.remote.fromJson(root[F("remote")].as<JsonObjectConst>());
   if (root[F("calendar")].is<JsonObjectConst>()) s.calendar.fromJson(root[F("calendar")].as<JsonObjectConst>());
   // HA has no legacy flat layout either; only apply when its object is present.
   if (root["ha"].is<JsonObjectConst>()) s.ha.fromJson(root["ha"].as<JsonObjectConst>());

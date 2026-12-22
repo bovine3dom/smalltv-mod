@@ -56,7 +56,9 @@ void clockReapply(const Settings& s) {
   // before its first download.
   const bool calendarInUse = WITH_CALENDAR &&
       (s.mode == MODE_CALENDAR || (s.mode == MODE_CAROUSEL && s.carouselCalendar));
-  if (!s.clock.nightEnabled && !s.clock.sunEnabled && !wgNeedsClock(s) && !themeOnScreen && !calendarInUse)
+  const bool remoteTLS = s.mode == MODE_REMOTE && s.remote.url.startsWith("https://");
+  if (!s.clock.nightEnabled && !s.clock.sunEnabled && !wgNeedsClock(s) &&
+      !themeOnScreen && !calendarInUse && !remoteTLS)
     return;
   if (!s_ntpStarted || s.clock.tzPosix != s_armedTz) clockBegin(s);
 }
