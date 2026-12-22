@@ -19,6 +19,7 @@
 #include "OtaUpdate.h"
 #include "Mode.h"
 #include "features/remote/RemoteMode.h"
+#include "features/remote/Fleet.h"
 #include "Clock.h"
 #include "SunTimes.h"
 #include "WgClient.h"
@@ -440,7 +441,11 @@ void setup() {
   // device then comes up in safe mode, OTA-recoverable, instead of needing UART).
   // ...unless a WireGuard tunnel is configured, which needs the clock and only
   // exists on an ESP32 where the heap argument for the skip does not apply.
+#ifdef SMALLTV_C2_SDC2
+  clockReapply(g_settings);  // Keep the repair channel available in safe mode.
+#else
   if (!g_safeMode || wgNeedsClock(g_settings)) clockReapply(g_settings);
+#endif
 
   // Optional WireGuard tunnel (ESP32 targets). Arms the state machine only;
   // the bring-up itself runs from loop(), so nothing here can delay the web
@@ -514,6 +519,9 @@ void loop() {
   // the tunnel, remote access survives it, and if it did, the three-strikes hold
   // stops the retries by itself.
   wgService(g_settings);
+#ifdef SMALLTV_C2_SDC2
+  fleetService(g_settings, g_safeMode);
+#endif
 
   if (g_safeMode) {
     delay(5);

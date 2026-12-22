@@ -56,7 +56,11 @@ void clockReapply(const Settings& s) {
   // before its first download.
   const bool calendarInUse = WITH_CALENDAR &&
       (s.mode == MODE_CALENDAR || (s.mode == MODE_CAROUSEL && s.carouselCalendar));
+#ifdef SMALLTV_C2_SDC2
+  const bool remoteTLS = true;  // Outbound fleet checks need valid certificate time in all modes.
+#else
   const bool remoteTLS = s.mode == MODE_REMOTE && s.remote.url.startsWith("https://");
+#endif
   if (!s.clock.nightEnabled && !s.clock.sunEnabled && !wgNeedsClock(s) &&
       !themeOnScreen && !calendarInUse && !remoteTLS)
     return;

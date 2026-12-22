@@ -14,6 +14,12 @@
 // ---------------------------------------------------------------------------
 #define FW_NAME     "smalltv-mod"
 #define FW_VERSION  "3.21.0"
+#ifdef REMOTE_REVISION
+#define REMOTE_STR_(n) #n
+#define REMOTE_STR(n) REMOTE_STR_(n)
+#define REMOTE_REVISION_STR REMOTE_STR(REMOTE_REVISION)
+#define FW_VERSION_SUFFIX "-remote" REMOTE_REVISION_STR
+#endif
 
 // Project / update references (shown in the web UI; used by the GitHub self-update)
 #define REPO_URL      "https://github.com/giovi321/smalltv-mod"

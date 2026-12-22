@@ -468,7 +468,8 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
 
  <!-- UPDATE -->
  <section id="update" class="tab">
-  <div class="card"><h2>Update from GitHub</h2>
+  <div class="card" id="fleetCard" hidden><h2>Dashboard server</h2><div id="fleetState"></div></div>
+  <div class="card" id="githubCard"><h2>Update from GitHub</h2>
    <div class="muted">Installed: <b id="fwVer">-</b></div>
    <div style="margin-top:10px">
     <button class="btn sec" onclick="checkUpdate()" id="chkBtn">Check for latest</button>
@@ -784,6 +785,7 @@ function loadConfig(){return j('/api/config').then(function(c){C=c;
  var au=c.auth||{}, managed=!!(c.features&&c.features.managed);
  $('authCard').hidden=managed&&!au.passSet;
  $('authFields').hidden=managed; $('authHint').hidden=managed;
+ $('githubCard').hidden=managed; $('fleetCard').hidden=!managed;
  sv('authUser',au.user||'admin'); authShow(!!au.passSet);
  var ap=$('apPass'); if(ap){ap.value='';ap.placeholder=c.apPassSet?'(unchanged)':'(open)';}
  sc('apOpen',!c.apPassSet); apOpenChanged();
@@ -1088,7 +1090,9 @@ function showStatus(s){
  // Surface the result of a boot-time GitHub update (ESP8266) once on first load,
  // so a failure that happened across the reboot is visible even if the original
  // System tab was closed. Don't clobber an in-progress check/update message.
- if(s.githubUpdate===false)updatesOff();
+ if(s.variant==='c2-sdc2'&&C.features&&C.features.managed){
+  $('fleetState').textContent='Automatic updates every 5 minutes · '+(s.updateMsg||'Waiting for first check');
+ }else if(s.githubUpdate===false)updatesOff();
  else if(!window._otaShown){window._otaShown=1;var gm=$('ghMsg');if(gm&&!gm.textContent&&s.updateMsg&&s.updateMsg!=='updating...')gm.textContent='Last update: '+s.updateMsg}
  var fv=$('footVer'); if(fv)fv.textContent=' v'+s.version;
  if(s.repo){var rl=$('repoLink'); if(rl)rl.href=s.repo+'/releases'; var fr=$('footRepo'); if(fr)fr.href=s.repo;}

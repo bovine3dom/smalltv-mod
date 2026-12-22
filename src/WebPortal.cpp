@@ -1,5 +1,6 @@
 #include "WebPortal.h"
 #include "features/remote/RemoteMode.h"
+#include "features/remote/Fleet.h"
 #include "Platform.h"
 #include "WebGuard.h"
 #include "DigestAuth.h"
@@ -429,7 +430,11 @@ static void handleStatus() {
   d.version = FW_VERSION_FULL;
   d.variant = FW_VARIANT;   // which release image this is, e.g. "esp8266-lean"
   d.repo = REPO_URL;
+#ifdef SMALLTV_C2_SDC2
+  d.updateMsg = fleetStatus();
+#else
   d.updateMsg = g_updateMsg.c_str();
+#endif
 #ifdef FW_NO_GITHUB_UPDATE
   d.githubUpdateOff = true;
 #endif

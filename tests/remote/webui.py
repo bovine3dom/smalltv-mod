@@ -13,7 +13,7 @@ j = function(url, options) {
 loadStatus = function() {};
 function check(test, why) { if (!test) throw new Error(why); }
 loadConfig().then(function() {
-  check($('authCard').hidden && !collect().auth, 'managed settings');
+  check($('authCard').hidden && !$('fleetCard').hidden && !collect().auth, 'managed settings');
   check(!$('remoteRow').hidden && gv('remotePoll')==='37', 'load');
   check($('remoteUrl').type==='url' && gv('remoteUrl')==='https://test/smalltv/?key=bins', 'show saved URL');
   sv('mode','stocks'); modeChanged();

@@ -11,7 +11,7 @@ Use **Remote PNG** for a dashboard that your server draws. The device reads the 
 4. Set the interval from 5 to 3600 seconds. The default is 60 seconds.
 5. Select **Save settings**.
 
-For SDC2, build with `pio run -e smalltv_c2_sdc2`. Follow the [SDC2 installation procedure](/smalltv-mod/getting-started/flashing/#the-sdc2-board) for a stock display. Use `.pio/build/smalltv_c2_sdc2/firmware.bin` for the application upload after migration.
+For SDC2, build with `pio run -e smalltv_c2_sdc2`. Follow the [SDC2 installation procedure](/smalltv-mod/getting-started/flashing/#the-sdc2-board) for a stock display. Use `.pio/build/smalltv_c2_sdc2/firmware.bin` for the application upload after migration. The SDC2 fork checks the dashboard server for settings every five minutes. The **System** tab shows the ID and check status. It also accepts manual updates.
 
 The settings page, configuration API and backup show the complete URL. To remove the URL, clear the field and save the settings.
 
