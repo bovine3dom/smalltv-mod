@@ -735,6 +735,8 @@ bool saveSettings(const Settings& s) {
 
 void factoryReset(Settings& s) {
   LittleFS.remove(CONFIG_PATH);
+  LittleFS.remove("/remote.frame");
+  LittleFS.remove("/remote.tmp");
   // The rain map's box is centred on the old location (RainMap.h). Removed
   // in every build: a build without rain may follow one with it.
   LittleFS.remove(RAIN_MAP_PACK_PATH);

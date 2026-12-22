@@ -530,6 +530,11 @@ void loop() {
   if (netMode() == NET_AP) {
     // Setup mode: AP info stays on screen, redrawn when a background retry
     // of the saved networks fails with a new reason.
+    if (g_settings.mode == MODE_REMOTE && g_settings.wifiCount && millis() > 45000 &&
+        g_remoteMode.showOffline(g_settings)) {
+      delay(5);
+      return;
+    }
     static uint16_t shownFail = netFailSeq();
     if (netFailSeq() != shownFail) {
       shownFail = netFailSeq();

@@ -10,6 +10,20 @@ class Frame {
   using Draw = void (*)(int y, uint16_t* pixels);
   const char* error() const { return error_; }
   bool received() const { return size_ != 0; }
+  const uint8_t* payload() const { return data_.get(); }
+  size_t size() const { return size_; }
+
+  // Snapshots contain the concatenated IDAT bytes. display() still checks
+  // the zlib checksum and every scanline before writing to the display.
+  template <class Read>
+  bool restore(size_t size, Read read) {
+    size_ = 0;
+    if (size < 7 || size > limit) return false;
+    data_.reset(new (std::nothrow) uint8_t[size]);
+    if (!data_ || !read(data_.get(), size)) return false;
+    size_ = size;
+    return true;
+  }
 
   template <class Read>
   bool receive(int length, Read read) {

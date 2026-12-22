@@ -49,6 +49,18 @@ int main(int argc, char** argv) {
   printf("Verified %zu bytes against %u RGB565 pixels\n", png.size(), pixels);
 
   pixels = 0;
+  remote::Frame restored;
+  auto restore = [&](uint8_t* dst, size_t n) {
+    memcpy(dst, frame.payload(), n);
+    return true;
+  };
+  assert(restored.restore(frame.size(), restore));
+  assert(restored.display(draw) && pixels == 240 * 240);
+  pixels = 0;
+  assert(restored.restore(frame.size() - 3, restore));
+  assert(!restored.display(draw) && pixels == 0);
+  assert(!restored.restore(24001, restore));
+  puts("Snapshot recovery and corrupt snapshot checks passed");
   offset = 0;
   assert(!frame.receive(png.size() - 1, read));
   assert(!frame.receive(png.size(), [](uint8_t*, size_t) { return false; }));

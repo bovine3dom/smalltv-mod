@@ -21,4 +21,4 @@ Send a non-interlaced, 8-bit RGB PNG with a width and height of 240 pixels. Set 
 
 The server can include an `ETag`. The display sends the tag in `If-None-Match` on its next request. Send HTTP 304 to keep the current image.
 
-The display checks the image before it draws the first pixel. If a download fails, the display tries again after 5 seconds, then 10 seconds, then 20 seconds. The refresh interval limits each wait.
+The display checks the image before it draws the first pixel. If a download fails, the display tries again after 5 seconds, then 10 seconds, then 20 seconds. The refresh interval limits each wait. A crossed-out computer marks a failed request while Wi-Fi is connected. A crossed-out Wi-Fi icon marks a lost local connection. The display keeps the last image until a fresh frame clears the icon. It saves a snapshot every 15 minutes for recovery after a power cut.
