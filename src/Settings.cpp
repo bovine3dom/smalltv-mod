@@ -718,6 +718,10 @@ bool loadSettings(Settings& s) {
   if (err) return false;
 
   settingsApplyJson(s, doc.as<JsonObjectConst>());
+#ifdef SMALLTV_C2_SDC2
+  // Honour an existing lock from disk. Only its owner can remove it.
+  s.auth.fromJson(doc["auth"].as<JsonObjectConst>());
+#endif
   return true;
 }
 
@@ -909,7 +913,11 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
   if (root["clock"].is<JsonObjectConst>()) s.clock.fromJson(root["clock"].as<JsonObjectConst>());
   if (root["display"].is<JsonObjectConst>()) s.display.fromJson(root["display"].as<JsonObjectConst>());
   if (root["wg"].is<JsonObjectConst>()) s.wg.fromJson(root["wg"].as<JsonObjectConst>());
+#ifdef SMALLTV_C2_SDC2
+  if (root["auth"]["removePass"] == true) s.auth.setDefaults();
+#else
   if (root["auth"].is<JsonObjectConst>()) s.auth.fromJson(root["auth"].as<JsonObjectConst>());
+#endif
   if (root["button"].is<JsonObjectConst>()) s.button.fromJson(root["button"].as<JsonObjectConst>());
 
   // The sun schedule and the light sensor each pick the brightness alone: not

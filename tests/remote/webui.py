@@ -8,11 +8,12 @@ mock = r'''
 var saved = null;
 j = function(url, options) {
   if (options) {saved = JSON.parse(options.body); return Promise.resolve({ok:true});}
-  return Promise.resolve({mode:'remote',remote:{url:'https://test/smalltv/?key=bins',pollSec:37},features:{}});
+  return Promise.resolve({mode:'remote',remote:{url:'https://test/smalltv/?key=bins',pollSec:37},features:{managed:true}});
 };
 loadStatus = function() {};
 function check(test, why) { if (!test) throw new Error(why); }
 loadConfig().then(function() {
+  check($('authCard').hidden && !collect().auth, 'managed settings');
   check(!$('remoteRow').hidden && gv('remotePoll')==='37', 'load');
   check($('remoteUrl').type==='url' && gv('remoteUrl')==='https://test/smalltv/?key=bins', 'show saved URL');
   sv('mode','stocks'); modeChanged();

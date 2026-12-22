@@ -15,7 +15,7 @@ python3 tests/remote/png_cases.py "$tmp"
 "$tmp/frame" "$tmp/bad-checksum.png" "$tmp/filters.rgb" reject
 "$tmp/frame" "$tmp/extra-row.png" "$tmp/filters.rgb" reject
 "$tmp/frame" "$tmp/truncated.png" "$tmp/filters.rgb" reject
-c++ -std=c++11 -Wall -Wextra -Werror -Wno-unused-parameter -DSMALLTV_ESP8266 \
+c++ -std=c++11 -Wall -Wextra -Werror -Wno-unused-parameter -DSMALLTV_ESP8266 -DSMALLTV_C2_SDC2 \
   -DARDUINOJSON_USE_DOUBLE=0 -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
   -Itests/fuzz/shim -Isrc -I"$libs/ArduinoJson/src" \
   tests/remote/test_settings.cpp src/Settings.cpp -o "$tmp/settings"

@@ -37,4 +37,11 @@ int main() {
   assert(!RemoteSettings::validUrl("http://example.test/\r\n"));
   apply(copy, R"({"remote":{"url":"","pollSec":4000}})");
   assert(!copy.remote.url.length() && copy.remote.pollSec == 3600);
+  apply(copy, R"({"auth":{"user":"other","pass":"locked"}})");
+  assert(!copy.auth.pass.length());
+  copy.auth.pass = "existing";
+  apply(copy, R"({"auth":{"pass":"changed"}})");
+  assert(copy.auth.pass == "existing");
+  apply(copy, R"({"auth":{"removePass":true}})");
+  assert(!copy.auth.pass.length());
 }

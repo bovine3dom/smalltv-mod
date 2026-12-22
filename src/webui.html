@@ -490,13 +490,13 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
    <div style="margin-top:10px"><button class="btn" onclick="importCfg()">Import &amp; reboot</button></div>
    <small class="hint">The export is the device's <code>config.json</code>, including WiFi passwords and the WireGuard private key in clear text; treat the file accordingly. Import applies everything and reboots.</small>
   </div>
-  <div class="card"><h2>Password</h2>
+  <div class="card" id="authCard" hidden><h2>Password</h2>
    <div id="authState" class="muted"></div>
-   <label>Username</label><input id="authUser" type="text" autocomplete="off" placeholder="admin">
+   <div id="authFields"><label>Username</label><input id="authUser" type="text" autocomplete="off" placeholder="admin">
    <label>Password</label><input id="authPass" type="password" autocomplete="new-password" placeholder="(unchanged)">
-   <label>Password again</label><input id="authPass2" type="password" autocomplete="new-password" placeholder="(unchanged)">
+   <label>Password again</label><input id="authPass2" type="password" autocomplete="new-password" placeholder="(unchanged)"></div>
    <button id="authRemoveBtn" class="btn danger" style="display:none;margin-top:8px" onclick="authRemove()">Remove password</button>
-   <small class="hint">Off by default, which leaves the page open to anyone on your network. A saved password locks it: the settings page, the API, and the firmware upload then sit behind HTTP digest auth, so the password itself is never sent over the wire. Type the new password twice; if the two fields differ, nothing is saved. Leave both blank to keep the stored password. "Remove password" opens the page again. The clawdmeter daemon's push endpoint stays open, because it has no way to send a password and it only writes the numbers on the screen. <b>There is no password recovery.</b> Forget it and the only way back in is to reflash the device over USB or the UART header, so write it down before you save.</small>
+   <small id="authHint" class="hint">Off by default, which leaves the page open to anyone on your network. A saved password locks it: the settings page, the API, and the firmware upload then sit behind HTTP digest auth, so the password itself is never sent over the wire. Type the new password twice; if the two fields differ, nothing is saved. Leave both blank to keep the stored password. "Remove password" opens the page again. The clawdmeter daemon's push endpoint stays open, because it has no way to send a password and it only writes the numbers on the screen. <b>There is no password recovery.</b> Forget it and the only way back in is to reflash the device over USB or the UART header, so write it down before you save.</small>
   </div>
   <div class="card"><h2>Maintenance</h2>
    <button class="btn sec" onclick="reboot()">Reboot</button>
@@ -781,7 +781,9 @@ function loadConfig(){return j('/api/config').then(function(c){C=c;
  sv('rainWind',rn.wind||0);
  sv('rainWindUnit',rn.windUnit||0);
  calLoad(c.calendar||{});
- var au=c.auth||{};
+ var au=c.auth||{}, managed=!!(c.features&&c.features.managed);
+ $('authCard').hidden=managed&&!au.passSet;
+ $('authFields').hidden=managed; $('authHint').hidden=managed;
  sv('authUser',au.user||'admin'); authShow(!!au.passSet);
  var ap=$('apPass'); if(ap){ap.value='';ap.placeholder=c.apPassSet?'(unchanged)':'(open)';}
  sc('apOpen',!c.apPassSet); apOpenChanged();
@@ -889,7 +891,7 @@ function collect(){
  // Web UI password: same blank-keeps-stored rule as everywhere else. A saved
  // password is the lock, so there is no "enabled" to send; removing it is its
  // own request (authRemove). saveAll() checks the two fields match first.
- if($('authUser')){var _a={user:gv('authUser')||'admin'};
+ if($('authUser')&&!$('authFields').hidden){var _a={user:gv('authUser')||'admin'};
   var _ap2=gv('authPass'); if(_ap2)_a.pass=_ap2; o.auth=_a;}
  // Only send apPass when there is something to say: the typed value, or an
  // explicit empty string when the user asked for an open hotspot. Sending the
